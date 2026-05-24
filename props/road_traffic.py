@@ -1,7 +1,7 @@
 from random import randint
 
 import pygame as pg
-from props.car import Car,YellowCar,CopCar,Truck
+from props.car import YellowCar,CopCar,Truck,Cone_obstacle
 from collections import deque
 
 # Road And Traffic
@@ -49,10 +49,32 @@ class Traffic(Road):
         self.safe_distance=150
         self.traffic_cars=[YellowCar,CopCar,Truck]
         self.cars_for_lanes=[]
+        self.cones_for_lanes=[]
         self.start_time=pg.time.get_ticks()
         self.spawn_interval=2000  # milliseconds
         for lane in self.lanes:
             self.cars_for_lanes.append(deque())
+        for i in range(2):
+            self.cones_for_lanes.append(deque())
+    
+    def try_spawn_cone(self):
+        lane_index = randint(0,1)
+        lane_queue = self.cones_for_lanes[lane_index]
+        can_spawn = False
+
+        if len(lane_queue) == 0:
+            can_spawn = True
+        else:
+            first_cone = lane_queue[0]
+
+            if first_cone.y > self.safe_distance:
+                can_spawn = True
+
+        if can_spawn:
+            lane = self.lanes[lane_index+1]
+            x = (lane[0])
+            new_cone = Cone_obstacle(x, -100)
+            lane_queue.appendleft(new_cone)
 
     def try_spawn_car(self):
         lane_index = randint(0, 2)
@@ -86,6 +108,7 @@ class Traffic(Road):
         self.road_movement_logic()
         if pg.time.get_ticks() - self.start_time > self.spawn_interval:  # Spawn a new car every second
             self.try_spawn_car()
+            self.try_spawn_cone()
             self.start_time = pg.time.get_ticks()  # Reset the timer
 
         for lane_queue in self.cars_for_lanes:
@@ -97,6 +120,16 @@ class Traffic(Road):
                     return
             if len(lane_queue)>0 and lane_queue[-1].y>self.game.H+10:
                 lane_queue.pop()
+        
+        for lane_queue in self.cones_for_lanes:
+            for cone in lane_queue:
+                cone.y+=cone.speed
+
+                if self.check_collision(self.game.car, cone):
+                    self.game.change_state("gameover")
+                    return
+            if len(lane_queue)>0 and lane_queue[-1].y>self.game.H+10:
+                lane_queue.pop()
 
     def render(self,screen):
         self.road_render(screen)
@@ -104,3 +137,7 @@ class Traffic(Road):
             for car in lane_queue:
                 # pg.draw.rect(self.game.screen, (255, 0, 0), car.get_rect())
                 car.render(screen)
+        for lane_queue in self.cones_for_lanes:
+            for cone in lane_queue:
+                # pg.draw.rect(self.game.screen, (255, 0, 0), cone.get_rect())
+                cone.render(screen)

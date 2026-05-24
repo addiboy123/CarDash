@@ -72,3 +72,19 @@ class Truck(TrafficCars):
         # self.x-=20
         # self.speed=3
         self.image=pg.transform.scale(pg.transform.rotate(pg.image.load("./assets/truck.png"), 90), (self.wt, self.ht))
+
+
+class Cone_obstacle:
+    def __init__(self,x,y):
+        self.x=x
+        self.y=y
+        self.speed=3
+        self.wt=40
+        self.ht=40
+        self.image=pg.transform.scale(pg.image.load("./assets/cone.png"),(self.wt,self.ht))
+    
+    def get_rect(self):
+        return pg.Rect(self.x-self.wt//2,self.y-self.ht//2,self.wt,self.ht)
+
+    def render(self,screen):
+        screen.blit(self.image,(self.x-self.wt//2,self.y-self.ht//2))
