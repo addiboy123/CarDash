@@ -49,6 +49,8 @@ class Traffic(Road):
         self.safe_distance=150
         self.traffic_cars=[YellowCar,CopCar,Truck]
         self.cars_for_lanes=[]
+        self.start_time=pg.time.get_ticks()
+        self.spawn_interval=2000  # milliseconds
         for lane in self.lanes:
             self.cars_for_lanes.append(deque())
 
@@ -82,7 +84,9 @@ class Traffic(Road):
 
     def movement_logic(self):
         self.road_movement_logic()
-        self.try_spawn_car()
+        if pg.time.get_ticks() - self.start_time > self.spawn_interval:  # Spawn a new car every second
+            self.try_spawn_car()
+            self.start_time = pg.time.get_ticks()  # Reset the timer
 
         for lane_queue in self.cars_for_lanes:
             for traffic_car in lane_queue:

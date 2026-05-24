@@ -39,7 +39,7 @@ class TrafficCars:
         self.image=None
         self.ht=None
         self.wt=None
-        self.speed= 1
+        self.speed= 3
     
     def get_rect(self):
         return pg.Rect(self.x-self.wt//2,self.y-self.ht//2,self.wt,self.ht)

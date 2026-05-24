@@ -56,6 +56,9 @@ class PlayState(State):
         super().__init__(game)
         self.traffic=Traffic(self.game)
         self.game.car=Car(self.game,self.traffic)
+        self.font=Font("Arial",50)
+        self.start_time=pg.time.get_ticks()
+        self._last_score_seconds = 0
     
     def handleKeyPress(self, key):
         self.game.car.handleKeyPress(key)
@@ -63,6 +66,15 @@ class PlayState(State):
     def movement_logic(self):
         self.traffic.movement_logic()
         self.game.car.movement_logic()
+
+        # increase difficulty every 10 seconds
+        seconds = self.calc_score() // 10_000
+        if seconds > self._last_score_seconds and seconds > 0 and self.traffic.spawn_interval > 200:
+            self.traffic.spawn_interval -= 50
+            self._last_score_seconds = seconds
+
+    def calc_score(self):
+        return (pg.time.get_ticks()-self.start_time)
     def win_display(self):
         self.game.screen.fill((0, 0, 0))
         self.game.screen.blit(pg.transform.scale(pg.image.load("./assets/Water_bg.jpg"), (self.game.WD, self.game.H))
@@ -70,6 +82,9 @@ class PlayState(State):
         self.traffic.render(self.game.screen)
         # pg.draw.rect(self.game.screen, (255, 0, 0), self.game.car.get_rect())
         self.game.car.render(self.game.screen)
+
+        self.game.screen.blit(self.font.render(f"Score: {self.calc_score()//1000}", (0, 0, 0)), (2, 10))
+        # self.game.screen.blit(self.font.render(f"Spawn Interval: {self.traffic.spawn_interval}", (0, 0, 0)), (2, 100))
         
 
 
